@@ -1,11 +1,13 @@
-import { useState, useEffect, useRef } from 'react'
-import axel from './assets/axel.jpg'
-import './App.css'
+import { useState, useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
+import axel from './assets/axel.jpg';
+import './App.css';
 
 /* ─────────────────────────────────────────
-   Data
+   Types & Data
 ───────────────────────────────────────── */
-/* Tech logo helper — uses cdn.jsdelivr.net devicons */
+type TechKey = keyof typeof TECH_LOGOS;
+
 const TECH_LOGOS = {
   PHP:        { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-plain.svg',                    color: '#777BB4', label: 'PHP' },
   HTML:       { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg',             color: '#E34F26', label: 'HTML' },
@@ -20,10 +22,21 @@ const TECH_LOGOS = {
   NodeJS:     { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg',           color: '#339933', label: 'Node.js' },
   Firebase:   { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg',          color: '#FFCA28', label: 'Firebase' },
   AI:         { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg',           color: '#a78bfa', label: 'AI' },
-  RESTAPI:    { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg',         color: '#009688', label: 'REST API' },
+} as const;
+
+interface Project {
+  num: string;
+  name: string;
+  description: string;
+  tech: TechKey[];
+  live: string;
+  github: string;
+  color: string;
+  wip?: boolean;
+  featured?: boolean;
 }
 
-const PROJECTS = [
+const PROJECTS: Project[] = [
   {
     num: '01',
     name: 'Boltimizer',
@@ -80,7 +93,7 @@ const PROJECTS = [
     github: 'https://github.com/VargasAxel',
     color: '#fb923c',
   },
-]
+];
 
 const SKILLS = [
   { name: 'HTML',       logo: TECH_LOGOS.HTML.logo },
@@ -92,9 +105,17 @@ const SKILLS = [
   { name: 'Bootstrap',  logo: TECH_LOGOS.Bootstrap.logo },
   { name: 'MySQL',      logo: TECH_LOGOS.MySQL.logo },
   { name: 'Firebase',   logo: TECH_LOGOS.Firebase.logo },
-]
+];
 
-const CONTACT = [
+type ContactItem = {
+  label: string;
+  value: string;
+  href: string;
+  color: string;
+  svg: ReactNode;
+};
+
+const CONTACT: ContactItem[] = [
   {
     label: 'Phone',
     value: '09095382413',
@@ -139,45 +160,65 @@ const CONTACT = [
       </svg>
     ),
   },
-]
+];
 
 /* ─────────────────────────────────────────
-   Scroll-reveal hook
+   Hooks
 ───────────────────────────────────────── */
 function useReveal(threshold = 0.1) {
-  const ref = useRef(null)
-  const [visible, setVisible] = useState(false)
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
   useEffect(() => {
-    if (!ref.current) return
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVisible(true) }, { threshold })
-    obs.observe(ref.current)
-    return () => obs.disconnect()
-  }, [])
-  return [ref, visible]
+    const currentRef = ref.current;
+    if (!currentRef) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setVisible(true);
+      },
+      { threshold }
+    );
+
+    observer.observe(currentRef);
+    return () => observer.disconnect();
+  }, [threshold]);
+
+  return [ref, visible] as const;
 }
 
-function Reveal({ children, delay = 0, className = '' }) {
-  const [ref, visible] = useReveal()
+function Reveal({ 
+  children, 
+  delay = 0, 
+  className = '' 
+}: { 
+  children: ReactNode; 
+  delay?: number; 
+  className?: string;
+}) {
+  const [ref, visible] = useReveal();
   return (
     <div
       ref={ref}
       className={`transition-all duration-800 ease-out ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'} ${className}`}
-      style={{ transitionDelay: `${delay}ms`, transitionDuration: '0.8s' }}
+      style={{ transitionDelay: `${delay}ms` }}
     >
       {children}
     </div>
-  )
+  );
 }
 
-/* Cursor glow follower */
-function CursorGlow({ dark }) {
-  const [pos, setPos] = useState({ x: -200, y: -200 })
+function CursorGlow({ dark }: { dark: boolean }) {
+  const [pos, setPos] = useState({ x: -200, y: -200 });
+
   useEffect(() => {
-    const move = e => setPos({ x: e.clientX, y: e.clientY })
-    window.addEventListener('mousemove', move)
-    return () => window.removeEventListener('mousemove', move)
-  }, [])
-  if (!dark) return null
+    const move = (e: MouseEvent) => setPos({ x: e.clientX, y: e.clientY });
+    window.addEventListener('mousemove', move);
+    return () => window.removeEventListener('mousemove', move);
+  }, []);
+
+  if (!dark) return null;
+
   return (
     <div
       className="pointer-events-none fixed z-0 rounded-full"
@@ -190,43 +231,43 @@ function CursorGlow({ dark }) {
         transition: 'left 0.3s ease, top 0.3s ease',
       }}
     />
-  )
+  );
 }
 
 /* ─────────────────────────────────────────
-   Main component
+   Main App
 ───────────────────────────────────────── */
 export default function App() {
   const [dark, setDark] = useState(() => {
-    if (typeof window === 'undefined') return true
-    const s = localStorage.getItem('theme')
-    return s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
-  })
-  const [hoveredProject, setHoveredProject] = useState(null)
+    if (typeof window === 'undefined') return true;
+    const saved = localStorage.getItem('theme');
+    return saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  const [hoveredProject, setHoveredProject] = useState<string | null>(null);
 
   useEffect(() => {
-    localStorage.setItem('theme', dark ? 'dark' : 'light')
-    document.documentElement.classList.toggle('dark', dark)
-  }, [dark])
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+    document.documentElement.classList.toggle('dark', dark);
+  }, [dark]);
 
-  /* ── Tokens ── */
-  const bg       = dark ? 'bg-[#080809]'      : 'bg-[#f8f7f4]'
-  const surface  = dark ? 'bg-[#0f0f12]'      : 'bg-white'
-  const surfaceUp= dark ? 'bg-[#141418]'      : 'bg-[#fefefe]'
-  const navBg    = dark ? 'bg-[#080809]/85'   : 'bg-[#f8f7f4]/85'
-  const divider  = dark ? 'border-white/[0.06]' : 'border-black/[0.07]'
-  const ink      = dark ? 'text-[#eeede7]'    : 'text-[#0f0f0e]'
-  const inkMid   = dark ? 'text-[#eeede7]/50' : 'text-[#0f0f0e]/55'
-  const inkDim   = dark ? 'text-[#eeede7]/25' : 'text-[#0f0f0e]/28'
-  const accent   = 'text-amber-500'
+  /* Theme tokens */
+  const bg        = dark ? 'bg-[#080809]'      : 'bg-[#f8f7f4]';
+  const surface   = dark ? 'bg-[#0f0f12]'      : 'bg-white';
+  const surfaceUp = dark ? 'bg-[#141418]'      : 'bg-[#fefefe]';
+  const navBg     = dark ? 'bg-[#080809]/85'   : 'bg-[#f8f7f4]/85';
+  const divider   = dark ? 'border-white/[0.06]' : 'border-black/[0.07]';
+  const ink       = dark ? 'text-[#eeede7]'    : 'text-[#0f0f0e]';
+  const inkMid    = dark ? 'text-[#eeede7]/50' : 'text-[#0f0f0e]/55';
+  const inkDim    = dark ? 'text-[#eeede7]/25' : 'text-[#0f0f0e]/28';
 
-  const card = `${surface} border ${divider} rounded-2xl transition-all duration-400`
+  const card = `${surface} border ${divider} rounded-2xl transition-all duration-400`;
 
   return (
     <div className={`min-h-screen ${bg} ${ink} transition-colors duration-500 overflow-x-hidden`}>
       <CursorGlow dark={dark} />
 
-      {/* ── NAV ── */}
+      {/* NAV */}
       <header className={`fixed inset-x-0 top-0 z-50 ${navBg} border-b ${divider} backdrop-blur-2xl transition-colors duration-500`}>
         <nav className="max-w-6xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between">
           <span className={`font-mono text-[10px] tracking-[0.3em] uppercase ${inkDim}`}>
@@ -234,7 +275,7 @@ export default function App() {
           </span>
 
           <div className="flex items-center gap-7 sm:gap-9">
-            {['About', 'Projects', 'Contact'].map(s => (
+            {['About', 'Projects', 'Contact'].map((s) => (
               <a
                 key={s}
                 href={`#${s.toLowerCase()}`}
@@ -244,9 +285,8 @@ export default function App() {
               </a>
             ))}
 
-            {/* Theme toggle */}
             <button
-              onClick={() => setDark(d => !d)}
+              onClick={() => setDark((d) => !d)}
               aria-label="Toggle theme"
               className={`relative w-11 h-[22px] rounded-full transition-colors duration-400 ${dark ? 'bg-amber-500' : 'bg-black/20'}`}
             >
@@ -260,9 +300,8 @@ export default function App() {
         </nav>
       </header>
 
-      {/* ── HERO ── */}
+      {/* HERO */}
       <section className="relative min-h-screen flex items-center pt-14 overflow-hidden">
-        {/* Background grid */}
         <div
           className="absolute inset-0 pointer-events-none opacity-[0.025]"
           style={{
@@ -271,7 +310,6 @@ export default function App() {
           }}
         />
 
-        {/* Orbs */}
         {dark && (
           <>
             <div className="absolute top-32 right-1/4 w-96 h-96 rounded-full opacity-[0.07]" style={{ background: 'radial-gradient(circle, #f59e0b, transparent 70%)', filter: 'blur(40px)' }} />
@@ -281,11 +319,8 @@ export default function App() {
 
         <div className="max-w-6xl mx-auto w-full px-5 sm:px-8 py-20 sm:py-28 relative z-10">
           <div className="flex flex-col lg:flex-row items-center lg:items-start gap-16 lg:gap-24">
-
-            {/* Photo */}
             <div className="relative flex-shrink-0 self-center lg:self-start lg:mt-4">
               <div className="relative">
-                {/* Decorative rings */}
                 <div
                   className="absolute inset-0 rounded-3xl opacity-20 animate-spin"
                   style={{
@@ -301,7 +336,6 @@ export default function App() {
                   style={{ boxShadow: dark ? '0 0 60px rgba(245,158,11,0.12)' : '0 20px 60px rgba(0,0,0,0.08)' }}
                 />
               </div>
-              {/* Badge */}
               <div
                 className={`absolute -bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 whitespace-nowrap px-4 py-2 rounded-full text-[11px] font-medium ${surface} border ${divider} shadow-xl ${inkMid} z-20`}
                 style={{ boxShadow: dark ? '0 8px 32px rgba(0,0,0,0.6)' : '0 8px 32px rgba(0,0,0,0.1)' }}
@@ -311,7 +345,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Text */}
             <div className="text-center lg:text-left max-w-2xl">
               <div className="inline-flex items-center gap-2 mb-6">
                 <span className="text-amber-500 text-xs">◈</span>
@@ -327,12 +360,11 @@ export default function App() {
               >
                 Axel A.
                 <br />
-                <em className="italic" style={{ color: dark ? '#f59e0b' : '#d97706', WebkitTextStroke: dark ? '0' : '0' }}>
+                <em className="italic" style={{ color: dark ? '#f59e0b' : '#d97706' }}>
                   Vargas
                 </em>
               </h1>
 
-              {/* Divider line */}
               <div className="flex items-center gap-4 mb-7 justify-center lg:justify-start">
                 <div className={`h-px flex-1 max-w-[3rem] ${dark ? 'bg-white/15' : 'bg-black/15'}`} />
                 <span className={`font-mono text-[10px] tracking-[0.2em] uppercase ${inkDim}`}>est. 2023</span>
@@ -349,12 +381,9 @@ export default function App() {
                   style={{
                     background: dark ? '#f0efe9' : '#0f0f0e',
                     color: dark ? '#111110' : '#f8f7f4',
-                    boxShadow: dark ? '0 0 0 0 rgba(245,158,11,0)' : 'none',
                   }}
-                  onMouseEnter={e => { if (dark) e.currentTarget.style.boxShadow = '0 0 30px rgba(245,158,11,0.25)' }}
-                  onMouseLeave={e => { if (dark) e.currentTarget.style.boxShadow = '0 0 0 0 rgba(245,158,11,0)' }}
                 >
-                  <span className="relative z-10">View My Work ↓</span>
+                  View My Work ↓
                 </a>
                 <a
                   href="#contact"
@@ -368,17 +397,15 @@ export default function App() {
           </div>
         </div>
 
-        {/* Scroll hint */}
         <div className={`absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 ${inkDim} animate-bounce`}>
           <span className="font-mono text-[9px] tracking-[0.3em] uppercase">Scroll</span>
           <div className={`w-px h-8 ${dark ? 'bg-white/20' : 'bg-black/20'}`} />
         </div>
       </section>
 
-      {/* ── ABOUT ── */}
+      {/* ABOUT */}
       <section id="about" className={`relative border-t ${divider} py-28 sm:py-36`}>
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
-
           <Reveal>
             <div className="flex items-center gap-3 mb-5">
               <span className="text-amber-500">◈</span>
@@ -396,10 +423,10 @@ export default function App() {
 
           <div className="grid lg:grid-cols-[1fr_1.1fr] gap-14 lg:gap-24 items-start">
             <Reveal delay={100}>
-              <div className={`p-8 sm:p-10 rounded-3xl border ${divider} ${surfaceUp} relative overflow-hidden`}
+              <div 
+                className={`p-8 sm:p-10 rounded-3xl border ${divider} ${surfaceUp} relative overflow-hidden`}
                 style={{ boxShadow: dark ? '0 0 60px rgba(0,0,0,0.4)' : '0 20px 60px rgba(0,0,0,0.05)' }}
               >
-                {/* Corner accent */}
                 <div className="absolute top-0 right-0 w-32 h-32 opacity-5" style={{ background: 'radial-gradient(circle at top right, #f59e0b, transparent 70%)' }} />
 
                 <p className={`text-base sm:text-lg leading-[1.9] ${inkMid} mb-6`}>
@@ -461,10 +488,9 @@ export default function App() {
         </div>
       </section>
 
-      {/* ── PROJECTS ── */}
+      {/* PROJECTS */}
       <section id="projects" className={`border-t ${divider} py-28 sm:py-36`}>
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
-
           <Reveal>
             <div className="flex items-center gap-3 mb-5">
               <span className="text-amber-500">◈</span>
@@ -489,25 +515,21 @@ export default function App() {
                     boxShadow: hoveredProject === p.num && dark
                       ? `0 0 40px ${p.color}18, 0 20px 40px rgba(0,0,0,0.3)`
                       : dark ? '0 4px 20px rgba(0,0,0,0.3)' : 'none',
-                    borderColor: hoveredProject === p.num
-                      ? `${p.color}35`
-                      : undefined,
+                    borderColor: hoveredProject === p.num ? `${p.color}35` : undefined,
                     transition: 'all 0.35s cubic-bezier(0.4,0,0.2,1)',
                   }}
                 >
-                  {/* Top glow line */}
                   <div
                     className="h-[1.5px] w-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                     style={{ background: `linear-gradient(90deg, transparent, ${p.color}, transparent)` }}
                   />
 
                   <div className="p-6 sm:p-7 flex flex-col flex-1">
-                    {/* Header row — tech logos strip */}
                     <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-2">
-                        {p.tech.map(t => {
-                          const tl = TECH_LOGOS[t]
-                          if (!tl) return null
+                        {p.tech.map((t) => {
+                          const tl = TECH_LOGOS[t];
+                          if (!tl) return null;
                           return (
                             <div key={t} className="relative group/tip">
                               <div
@@ -516,7 +538,6 @@ export default function App() {
                               >
                                 <img src={tl.logo} alt={tl.label} className="w-4 h-4 object-contain" />
                               </div>
-                              {/* Tooltip */}
                               <span
                                 className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 font-mono text-[9px] tracking-wide px-2 py-1 rounded-md opacity-0 group-hover/tip:opacity-100 transition-opacity duration-150 whitespace-nowrap z-20"
                                 style={{ background: dark ? '#1a1a22' : '#111', color: '#fff', border: `1px solid ${tl.color}40` }}
@@ -524,16 +545,18 @@ export default function App() {
                                 {tl.label}
                               </span>
                             </div>
-                          )
+                          );
                         })}
                       </div>
                       <span className={`font-mono text-[10px] tracking-[0.2em] ${inkDim}`}>{p.num}</span>
                     </div>
 
-                    {/* Title */}
                     <h3
                       className={`text-xl sm:text-2xl font-bold mb-3 ${ink} transition-colors duration-200`}
-                      style={{ fontFamily: "'Playfair Display', Georgia, serif", color: hoveredProject === p.num ? p.color : undefined }}
+                      style={{ 
+                        fontFamily: "'Playfair Display', Georgia, serif", 
+                        color: hoveredProject === p.num ? p.color : undefined 
+                      }}
                     >
                       {p.name}
                       {p.featured && (
@@ -546,14 +569,12 @@ export default function App() {
                       )}
                     </h3>
 
-                    {/* Desc */}
                     <p className={`text-sm leading-relaxed ${inkMid} flex-1 mb-6`}>{p.description}</p>
 
-                    {/* Tech label chips with logos */}
                     <div className="flex flex-wrap gap-1.5 mb-6">
-                      {p.tech.map(t => {
-                        const tl = TECH_LOGOS[t]
-                        if (!tl) return null
+                      {p.tech.map((t) => {
+                        const tl = TECH_LOGOS[t];
+                        if (!tl) return null;
                         return (
                           <span
                             key={t}
@@ -567,11 +588,10 @@ export default function App() {
                             <img src={tl.logo} alt="" className="w-3 h-3 object-contain" />
                             {tl.label}
                           </span>
-                        )
+                        );
                       })}
                     </div>
 
-                    {/* Buttons */}
                     <div className="flex gap-2 mt-auto">
                       {p.live && (
                         <a
@@ -605,10 +625,9 @@ export default function App() {
         </div>
       </section>
 
-      {/* ── CONTACT ── */}
+      {/* CONTACT */}
       <section id="contact" className={`border-t ${divider} py-28 sm:py-36`}>
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
-
           <Reveal>
             <div className="flex items-center gap-3 mb-5">
               <span className="text-amber-500">◈</span>
@@ -630,19 +649,16 @@ export default function App() {
               <Reveal key={c.label} delay={i * 80}>
                 <a
                   href={c.href}
-                  target={c.href.startsWith('mailto') ? undefined : '_blank'}
+                  target={c.href.startsWith('mailto:') ? undefined : '_blank'}
                   rel="noopener noreferrer"
                   className={`group flex flex-col items-center gap-4 p-8 text-center ${card} hover:-translate-y-1 transition-all duration-300`}
-                  style={{
-                    boxShadow: 'none',
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLElement).style.borderColor = `${c.color}35`;
+                    if (dark) (e.currentTarget as HTMLElement).style.boxShadow = `0 0 30px ${c.color}15`;
                   }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.borderColor = `${c.color}35`
-                    if (dark) e.currentTarget.style.boxShadow = `0 0 30px ${c.color}15`
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.borderColor = ''
-                    e.currentTarget.style.boxShadow = 'none'
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLElement).style.borderColor = '';
+                    (e.currentTarget as HTMLElement).style.boxShadow = 'none';
                   }}
                 >
                   <div
@@ -662,7 +678,7 @@ export default function App() {
         </div>
       </section>
 
-      {/* ── FOOTER ── */}
+      {/* FOOTER */}
       <footer className={`border-t ${divider} py-9`}>
         <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row justify-between items-center gap-3">
           <div className="flex items-center gap-2">
@@ -672,7 +688,6 @@ export default function App() {
           <p className={`font-mono text-[10px] tracking-[0.22em] uppercase ${inkDim}`}>Built with React &amp; Tailwind CSS</p>
         </div>
       </footer>
-
     </div>
-  )
+  );
 }
