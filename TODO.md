@@ -1,12 +1,16 @@
-# Portfolio Website Build Plan
+# TypeScript Error Fixes for Portfolio - src/App.tsx
 
-## Current Status
-- [x] Tailwind CSS fixed
+## Plan Steps (Approved)
+- [ ] 1. Create this TODO.md file
+- [ ] 2. Fix Reveal component types and ref
+- [ ] 3. Fix CursorGlow component types
+- [ ] 4. Remove unused 'accent' const
+- [ ] 5. Update hoveredProject state type to string | null
+- [ ] 6. Fix TECH_LOGOS indexing (2 locations)
+- [ ] 7. Test build: npm run build (expect 0 errors)
+- [ ] 8. Mark complete and attempt_completion
 
-## Sections to Build (in order):
-- [x] 1. Hero Section (name, title, CTA button)\n- [x] 2. About Section (bio + skills grid)
-- [x] 3. Projects Section (3 project cards)\n- [x] 4. Contact Section (email/links form)
-- [ ] 5. Responsive testing + polish
-- [ ] 6. Deploy (Vercel/Netlify)
+**Current progress**: Starting edits...
 
-Progress: Start with Hero in src/App.tsx
+**Instructions**: I'll update this file after each step. After all fixes, run the test command and confirm success.
+
