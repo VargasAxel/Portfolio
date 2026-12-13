@@ -20,7 +20,10 @@ const TECH_LOGOS = {
   JavaScript: { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg',   color: '#F7DF1E', label: 'JavaScript' },
   MySQL:      { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg',             color: '#4479A1', label: 'MySQL' },
   NodeJS:     { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg',           color: '#339933', label: 'Node.js' },
-  Firebase:   { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg',          color: '#FFCA28', label: 'Firebase' },
+  Git:        { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg',                 color: '#F05032', label: 'Git' },
+  GitLab:     { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/gitlab/gitlab-original.svg',           color: '#FC6D26', label: 'GitLab' },
+  VSCode:     { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg',           color: '#007ACC', label: 'VS Code' },
+  DevTools:   { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/chrome/chrome-original.svg',           color: '#4285F4', label: 'DevTools' },
   AI:         { logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg',           color: '#a78bfa', label: 'AI' },
 } as const;
 
@@ -49,7 +52,7 @@ const PROJECTS: Project[] = [
   {
     num: '02',
     name: 'Portfolio',
-    description: 'Personal portfolio showcasing fullstack development skills with a refined, modern aesthetic.',
+    description: 'Personal portfolio showcasing frontend development skills with a refined, modern aesthetic.',
     tech: ['React', 'TypeScript', 'Tailwind', 'Vite'],
     live: '',
     github: 'https://github.com/VargasAxel/portfolio',
@@ -104,7 +107,58 @@ const SKILLS = [
   { name: 'Tailwind',   logo: TECH_LOGOS.Tailwind.logo },
   { name: 'Bootstrap',  logo: TECH_LOGOS.Bootstrap.logo },
   { name: 'MySQL',      logo: TECH_LOGOS.MySQL.logo },
-  { name: 'Firebase',   logo: TECH_LOGOS.Firebase.logo },
+  { name: 'Git',        logo: TECH_LOGOS.Git.logo },
+  { name: 'GitLab',     logo: TECH_LOGOS.GitLab.logo },
+  { name: 'VS Code',    logo: TECH_LOGOS.VSCode.logo },
+  { name: 'DevTools',   logo: TECH_LOGOS.DevTools.logo },
+];
+
+interface Experience {
+  role: string;
+  org: string;
+  period: string;
+  place: string;
+  color: string;
+  points: string[];
+}
+
+const EXPERIENCE: Experience[] = [
+  {
+    role: 'Boarding Specialist',
+    org: 'Global Payments',
+    period: 'Jun 2026 – Present',
+    place: 'Quezon City',
+    color: '#34d399',
+    points: [
+      'Onboard new merchant accounts by setting up and activating payment services.',
+      'Review application documents for accuracy and compliance.',
+      'Coordinate with clients and internal teams to resolve setup issues on time.',
+    ],
+  },
+  {
+    role: 'Frontend Developer',
+    org: 'Boltimizer Corporation',
+    period: 'May 2025 – Dec 2025',
+    place: 'Quezon City',
+    color: '#f59e0b',
+    points: [
+      'Built and maintained the company website with HTML5, CSS3, JavaScript, and React.',
+      'Fixed front-end bugs and performance bottlenecks, improving page load times.',
+      'Tested across devices and browsers, and managed the project with Git and GitHub.',
+    ],
+  },
+  {
+    role: 'IT Support Intern',
+    org: 'University of Caloocan City',
+    period: 'Dec 2025 – Mar 2026',
+    place: 'Caloocan',
+    color: '#38bdf8',
+    points: [
+      'Assisted the IT team with day-to-day tasks and troubleshooting.',
+      'Helped faculty, staff, and students resolve software and hardware issues.',
+      'Served as a technical panelist for Software Engineering capstone evaluations.',
+    ],
+  },
 ];
 
 type ContactItem = {
@@ -275,7 +329,7 @@ export default function App() {
           </span>
 
           <div className="flex items-center gap-7 sm:gap-9">
-            {['About', 'Projects', 'Contact'].map((s) => (
+            {['About', 'Experience', 'Projects', 'Contact'].map((s) => (
               <a
                 key={s}
                 href={`#${s.toLowerCase()}`}
@@ -349,7 +403,7 @@ export default function App() {
               <div className="inline-flex items-center gap-2 mb-6">
                 <span className="text-amber-500 text-xs">◈</span>
                 <p className="font-mono text-[11px] tracking-[0.3em] uppercase text-amber-500">
-                  Fullstack Developer
+                  Frontend Developer
                 </p>
                 <span className="text-amber-500 text-xs">◈</span>
               </div>
@@ -371,7 +425,7 @@ export default function App() {
               </div>
 
               <p className={`text-base sm:text-lg leading-[1.9] ${inkMid} max-w-[40ch] mx-auto lg:mx-0 mb-10`}>
-                I build fast, beautiful web experiences end-to-end — from pixel-perfect interfaces to solid, scalable backends.
+                I build fast, responsive, cross-browser interfaces with React, JavaScript, and Tailwind — clean, polished, and easy to use.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
@@ -391,6 +445,15 @@ export default function App() {
                     ${dark ? 'border-white/12 text-[#eeede7]/65 hover:border-amber-500/40 hover:text-amber-400' : 'border-black/12 text-[#0f0f0e]/60 hover:border-black/30 hover:text-[#0f0f0e]'}`}
                 >
                   Get In Touch →
+                </a>
+                {/* Put your PDF in the /public folder with this exact name */}
+                <a
+                  href="/Axel_Vargas_Frontend_Resume_Updated.pdf"
+                  download
+                  className={`px-7 py-3.5 rounded-xl text-sm font-medium tracking-wide border transition-all duration-300 hover:-translate-y-0.5
+                    ${dark ? 'border-white/12 text-[#eeede7]/65 hover:border-amber-500/40 hover:text-amber-400' : 'border-black/12 text-[#0f0f0e]/60 hover:border-black/30 hover:text-[#0f0f0e]'}`}
+                >
+                  Resume ↓
                 </a>
               </div>
             </div>
@@ -417,7 +480,7 @@ export default function App() {
             >
               Crafting the web,
               <br />
-              <span className={`italic ${inkDim}`}>front to back.</span>
+              <span className={`italic ${inkDim}`}>one interface at a time.</span>
             </h2>
           </Reveal>
 
@@ -430,10 +493,13 @@ export default function App() {
                 <div className="absolute top-0 right-0 w-32 h-32 opacity-5" style={{ background: 'radial-gradient(circle at top right, #f59e0b, transparent 70%)' }} />
 
                 <p className={`text-base sm:text-lg leading-[1.9] ${inkMid} mb-6`}>
-                  I build responsive, performant web applications using the modern stack. From pixel-perfect UIs to robust backends, I deliver end-to-end solutions.
+                  I'm a detail-oriented Frontend Developer and BS Information Systems graduate. I build responsive, cross-browser-compatible interfaces with React, JavaScript, HTML5, and CSS3, and I enjoy fixing front-end bugs before they reach users.
                 </p>
-                <p className={`text-base sm:text-lg leading-[1.9] ${inkMid} mb-10`}>
-                  Passionate about clean code, thoughtful design, and shipping things people actually love to use.
+                <p className={`text-base sm:text-lg leading-[1.9] ${inkMid} mb-6`}>
+                  My IT support background helps me see the full system context, so I debug faster and ship more reliable work.
+                </p>
+                <p className={`text-sm leading-relaxed ${inkDim} mb-10`}>
+                  BS Information Systems · University of Caloocan City · 2026
                 </p>
 
                 <div className={`flex items-center gap-4 pt-8 border-t ${divider}`}>
@@ -484,6 +550,59 @@ export default function App() {
                 </div>
               </div>
             </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* EXPERIENCE */}
+      <section id="experience" className={`border-t ${divider} py-28 sm:py-36`}>
+        <div className="max-w-6xl mx-auto px-5 sm:px-8">
+          <Reveal>
+            <div className="flex items-center gap-3 mb-5">
+              <span className="text-amber-500">◈</span>
+              <p className="font-mono text-[11px] tracking-[0.28em] uppercase text-amber-500">Experience</p>
+            </div>
+            <h2
+              className={`text-[2.2rem] sm:text-[3.2rem] lg:text-[4rem] leading-[1.06] tracking-[-0.03em] mb-20 ${ink}`}
+              style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 700 }}
+            >
+              Where I've worked.
+            </h2>
+          </Reveal>
+
+          <div className="grid lg:grid-cols-3 gap-4">
+            {EXPERIENCE.map((e, i) => (
+              <Reveal key={e.role} delay={i * 80}>
+                <div className={`group relative flex flex-col h-full ${card} overflow-hidden hover:-translate-y-1`}>
+                  <div
+                    className="h-[1.5px] w-full"
+                    style={{ background: `linear-gradient(90deg, transparent, ${e.color}, transparent)` }}
+                  />
+                  <div className="p-6 sm:p-7 flex flex-col flex-1">
+                    <p className={`font-mono text-[10px] tracking-[0.18em] uppercase ${inkDim} mb-4`}>
+                      {e.period}
+                    </p>
+                    <h3
+                      className={`text-xl sm:text-2xl font-bold mb-1 ${ink}`}
+                      style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                    >
+                      {e.role}
+                    </h3>
+                    <p className="text-sm font-semibold mb-5" style={{ color: e.color }}>
+                      {e.org} <span className={`font-normal ${inkDim}`}>· {e.place}</span>
+                    </p>
+                    <ul className="space-y-2.5">
+                      {e.points.map((pt) => (
+                        <li key={pt} className={`flex gap-2.5 text-sm leading-relaxed ${inkMid}`}>
+                          <span className="mt-[0.55rem] w-1 h-1 rounded-full flex-shrink-0" style={{ background: e.color }} />
+                          {pt}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
@@ -683,7 +802,7 @@ export default function App() {
         <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row justify-between items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="text-amber-500 text-xs">◈</span>
-            <p className={`font-mono text-[10px] tracking-[0.22em] uppercase ${inkDim}`}>© 2025 Axel A. Vargas</p>
+            <p className={`font-mono text-[10px] tracking-[0.22em] uppercase ${inkDim}`}>© 2026 Axel A. Vargas</p>
           </div>
           <p className={`font-mono text-[10px] tracking-[0.22em] uppercase ${inkDim}`}>Built with React &amp; Tailwind CSS</p>
         </div>
