@@ -444,15 +444,6 @@ export default function App() {
                 >
                   Get In Touch →
                 </a>
-                {/* Put your PDF in the /public folder with this exact name */}
-                <a
-                  href="/Axel_Vargas_Frontend_Resume_Updated.pdf"
-                  download
-                  className={`px-7 py-3.5 rounded-xl text-sm font-medium tracking-wide border transition-all duration-300 hover:-translate-y-0.5
-                    ${dark ? 'border-white/12 text-[#eeede7]/65 hover:border-amber-500/40 hover:text-amber-400' : 'border-black/12 text-[#0f0f0e]/60 hover:border-black/30 hover:text-[#0f0f0e]'}`}
-                >
-                  Resume ↓
-                </a>
               </div>
             </div>
           </div>
